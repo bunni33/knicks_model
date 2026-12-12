@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New York Knicks Franchise Model: Before and After</title>
+<!-- Chart.js draws the charts. Tables, sliders and checks work without it (offline). -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --blue:#0b4f9c; --blue-soft:#e8f0fa; --orange:#e8711c; --orange-soft:#fdeedf;
+    --ink:#1b1f24; --muted:#5d6670; --line:#dde2e8; --bg:#f6f7f9; --card:#ffffff;
+    --good:#1e7d45; --good-soft:#e5f4ea; --bad:#b3261e; --bad-soft:#fbe9e7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.5}
+  header{background:var(--blue);color:#fff;padding:26px 32px 20px}
+  header h1{margin:0 0 4px;font-size:26px;letter-spacing:.2px}
+  header p{margin:0;opacity:.9;max-width:900px}
+  nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:8px 32px;display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
+  nav a{color:var(--blue);text-decoration:none;font-weight:600}
+  main{max-width:1200px;margin:0 auto;padding:22px 24px 60px}
+  section.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:22px}
+  section.panel h2{margin:0 0 4px;font-size:19px;color:var(--blue)}
+  section.panel h2 .num{display:inline-block;background:var(--orange);color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;font-size:13px;margin-right:8px;vertical-align:2px}
+  .sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+  h3{font-size:15px;margin:18px 0 8px}
+  table{border-collapse:collapse;width:100%;font-size:13.5px}
+  th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+  th:first-child,td:first-child{text-align:left}
+  th{background:#f1f3f6;font-weight:600;font-size:12.5px;color:#333}
+  td.l,th.l{text-align:left}
+  tr.total td{font-weight:700;border-top:2px solid #999}
+  .tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;font-weight:600;white-space:nowrap}
+  .Audited{background:#e3effd;color:#0b4f9c}.Reported{background:#eef6e9;color:#2f6b1e}
+  .Estimated{background:#fff3df;color:#8a5200}.Derived{background:#f0eafa;color:#5b3a9a}
+  .Modeled{background:#fde8e6;color:#9c2b20}.Assumption{background:#eceff2;color:#444}
+  .up{color:var(--good)} .down{color:var(--bad)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+  .scen{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+  .scen button{border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:6px;padding:7px 16px;font-weight:600;cursor:pointer;font-size:14px}
+  .scen button.on{background:var(--blue);color:#fff}
+  .scen .note{align-self:center;color:var(--muted);font-size:13px}
+  .rec{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:12px}
+  .rec .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .rec .area{font-size:12px;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:.6px}
+  .rec .name{font-weight:700;font-size:15.5px}
+  .rec .val{font-size:20px;font-weight:700;color:var(--blue);min-width:120px;text-align:right}
+  .rec input[type=range]{width:100%;margin:10px 0 2px;accent-color:var(--orange)}
+  .ticks{position:relative;height:18px;font-size:11px;color:var(--muted)}
+  .ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+  .ticks span b{color:var(--ink)}
+  .effect{font-size:13px;color:var(--ink);background:var(--blue-soft);border-radius:6px;padding:6px 10px;margin-top:6px}
+  details{margin-top:8px;font-size:13.5px}
+  details summary{cursor:pointer;color:var(--blue);font-weight:600}
+  details p{margin:6px 0}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:6px}
+  @media(max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fbfcfd}
+  .kpi .lbl{font-size:12px;color:var(--muted)}
+  .kpi .big{font-size:22px;font-weight:700}
+  .kpi .chg{font-size:12.5px}
+  .formula{background:#f4f6f9;border-left:3px solid var(--orange);padding:8px 12px;font-family:"SFMono-Regular",Consolas,Menlo,monospace;font-size:13px;margin:6px 0;white-space:pre-wrap}
+  .chartbox{position:relative;height:260px}
+  .chartbox.tall{height:300px}
+  .nochart{color:var(--muted);font-size:13px;padding:20px;text-align:center;border:1px dashed var(--line);border-radius:6px}
+  .check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+  .check .icon{font-weight:700;border-radius:4px;padding:1px 8px;font-size:12px;white-space:nowrap}
+  .pass{background:var(--good-soft);color:var(--good)} .fail{background:var(--bad-soft);color:var(--bad)}
+  .assume{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 18px;font-size:13.5px}
+  @media(max-width:860px){.assume{grid-template-columns:1fr}}
+  .assume label{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .assume input{width:80px;padding:3px 6px;border:1px solid var(--line);border-radius:4px;text-align:right;font-size:13.5px}
+  ol.src li{margin-bottom:5px;font-size:13.5px}
+  ol.src a{color:var(--blue);word-break:break-all}
+  .toggle{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:8px}
+  .toggle button{border:0;background:#fff;padding:5px 12px;cursor:pointer;font-size:13px}
+  .toggle button.on{background:var(--blue);color:#fff}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>New York Knicks Franchise Model: Before and After the Plan</h1>
+  <p>Prepared by the President of Team Operations for the ownership group. Move any slider and every number, table and chart updates at once. Section A turns the plan into wins. Section B turns those wins and the business changes into revenue, costs and operating income. All dollar figures are in millions.</p>
+</header>
+
+<nav>
+  <a href="#p1">1 Baseline</a><a href="#p2">2 Recommendations</a><a href="#p3">3 Win/Loss</a>
+  <a href="#p4">4 Financial</a><a href="#p5">5 Outputs</a><a href="#p6">6 Multi year and NPV</a>
+  <a href="#p7">7 Model checks</a><a href="#p8">8 Sources</a><a href="#how">How the model works</a>
+</nav>
+
+<main>
+
+<!-- ================= SCENARIO BAR + HEADLINE ================= -->
+<section class="panel" id="top">
+  <h2>Scenario</h2>
+  <p class="sub">Pick a preset or move the sliders below to build your own case. "Before" turns every recommendation off and shows the audited 2025/26 team.</p>
+  <div class="scen" id="scenButtons">
+    <button data-s="Before">Before</button>
+    <button data-s="Low">Low</button>
+    <button data-s="Base">Base</button>
+    <button data-s="High">High</button>
+    <span class="note" id="scenNote"></span>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <p class="sub" style="margin-top:8px">Headline figures are for Year 2 (2028/29), the first full year with every recommendation running, because the club section opens that season.</p>
+</section>
+
+<!-- ================= PANEL 1: BASELINE ================= -->
+<section class="panel" id="p1">
+  <h2><span class="num">1</span>Baseline ("Before"): 2025/26 season and FY2026</h2>
+  <p class="sub">Every figure carries a label. Audited = MSGS annual report or the audited Rangers carve-out. Reported = league and contract sites. Estimated = my estimate or a third party estimate. Derived = calculated from audited numbers. Knicks figures equal MSGS totals minus the audited Rangers carve-out.</p>
+  <div class="grid2">
+    <div>
+      <h3>Team and arena</h3>
+      <table id="baseTeam"></table>
+    </div>
+    <div>
+      <h3>Revenue and costs, FY2026</h3>
+      <table id="baseMoney"></table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PANEL 2: RECOMMENDATIONS ================= -->
+<section class="panel" id="p2">
+  <h2><span class="num">2</span>Recommendation inputs</h2>
+  <p class="sub">One slider per recommendation, one for each of the five areas. Tick marks show the Low, Base and High values. Setting a slider to zero removes that recommendation completely. Open "Why this range" for the mechanism, the evidence and the main risk.</p>
+  <div id="recs"></div>
+
+  <h3>Key assumptions (advanced)</h3>
+  <p class="sub">These are held constant across scenarios. Changing them does not move the Before case, because every assumption only scales a change caused by a recommendation.</p>
+  <div class="assume" id="assume"></div>
+</section>
+
+<!-- ================= PANEL 3: SECTION A ================= -->
+<section class="panel" id="p3">
+  <h2><span class="num">3</span>Section A: Win/Loss engine</h2>
+  <p class="sub">Converts talent and decision changes into projected wins, win percentage and playoff probability.</p>
+  <div class="formula">Expected win % = PF^14 ÷ (PF^14 + PA^14)         PF = points scored per game, PA = points allowed
+Projected wins = 53 actual wins
+               + 82 × [Win %(PF + shot mix gain, PA) − Win %(PF, PA)]   (shot mix and rotation)
+               − 0.15 × bench salary cut in $M                           (bench salary cut)
+               + max(0, sports science budget − 2.5)                     (sports science unit)
+Playoff probability = 1 ÷ (1 + e^(−(wins − 44) ÷ 2.5))</div>
+  <div class="grid2">
+    <div><table id="winTable"></table></div>
+    <div><div class="chartbox"><canvas id="winChart"></canvas></div></div>
+  </div>
+</section>
+
+<!-- ================= PANEL 4: SECTION B ================= -->
+<section class="panel" id="p4">
+  <h2><span class="num">4</span>Section B: Financial engine</h2>
+  <p class="sub">Takes projected wins from Section A and the business recommendations, then rebuilds each revenue line, each cost line and operating income. The table shows Year 2 (2028/29).</p>
+  <div class="formula">Attendance per game = min(capacity, capacity × (1 + excess demand) × (1 + price elasticity × price change))
+Regular season tickets = $185.0M × (attendance ÷ capacity) × (1 + price change)
+Other event revenue    = base + $1.5M × change in wins           (extra home playoff and event revenue)
+Premium club revenue   = 400 seats × 41 games × premium per seat (from Year 2)
+Revenue sharing        = base + 10% × all new local revenue
+Luxury tax             = audited tax − [Tax(over line) − Tax(over line − salary cut)]
+Operating income       = total revenue − (payroll + luxury tax + revenue sharing + other operating
+                         + SG&A + sports science + club service costs + depreciation)</div>
+  <table id="finTable"></table>
+</section>
+
+<!-- ================= PANEL 5: OUTPUTS ================= -->
+<section class="panel" id="p5">
+  <h2><span class="num">5</span>Outputs</h2>
+  <p class="sub">The comparison table runs all four presets plus your current slider settings through the same engine. Year 2 figures.</p>
+  <table id="compTable"></table>
+
+  <h3>Before vs. after (your current settings, Year 2)</h3>
+  <div class="grid3">
+    <div class="chartbox"><canvas id="baChartW"></canvas></div>
+    <div class="chartbox"><canvas id="baChartR"></canvas></div>
+    <div class="chartbox"><canvas id="baChartO"></canvas></div>
+  </div>
+
+  <h3>Sensitivity (tornado) chart</h3>
+  <p class="sub">Each bar moves one recommendation from its Low value to its High value while the other four stay at Base. Longer bars matter more.</p>
+  <div class="toggle" id="tornToggle"><button data-m="oi" class="on">Year 2 operating income</button><button data-m="w">Projected wins</button></div>
+  <div class="chartbox tall"><canvas id="tornChart"></canvas></div>
+  <table id="tornTable" style="margin-top:10px"></table>
+</section>
+
+<!-- ================= PANEL 6: MULTI YEAR ================= -->
+<section class="panel" id="p6">
+  <h2><span class="num">6</span>Multi year view and NPV</h2>
+  <p class="sub">Five seasons, 2027/28 to 2031/32. Base revenue and costs are held flat so every change on the page comes from the plan. Cash flow = change in operating income + added depreciation − capital spending.</p>
+  <div class="formula">NPV = Σ (incremental cash flow in year t) ÷ (1 + r)^t,  t = 1 to 5,  r = <span id="rShow">8</span>%</div>
+  <table id="mytable"></table>
+  <div class="grid2" style="margin-top:14px">
+    <div class="chartbox"><canvas id="myChart"></canvas></div>
+    <div>
+      <h3 style="margin-top:0">NPV of each recommendation on its own</h3>
+      <p class="sub">Each row runs one recommendation at your current slider value with the other four turned off.</p>
+      <table id="npvTable"></table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PANEL 7: CHECKS ================= -->
+<section class="panel" id="p7">
+  <h2><span class="num">7</span>Model checks</h2>
+  <p class="sub">These tests run every time a slider moves.</p>
+  <div id="checks"></div>
+</section>
+
+<!-- ================= PANEL 8: SOURCES ================= -->
+<section class="panel" id="p8">
+  <h2><span class="num">8</span>Sources</h2>
+  <ol class="src" id="sources"></ol>
+</section>
+
+<!-- ================= HOW IT WORKS ================= -->
+<section class="panel" id="how">
+  <h2>How the model is built</h2>
+  <h3>The chain</h3>
+  <p>The model follows one chain: talent and decisions → points and games played → wins → revenue → operating income → five year cash flow and NPV. Each recommendation enters the chain at exactly one place, which prevents double counting. The bench salary cut is the one recommendation that touches both sections, because the same salary that leaves the cost line also leaves the roster and costs wins.</p>
+  <h3>Section A (wins)</h3>
+  <p>I start from the 2025/26 scoring margin: 116.5 points scored and 110.1 allowed per game (reported). The Pythagorean expectation with an exponent of 14, the value Basketball Reference uses for the NBA, turns that margin into 56.4 expected wins. The Knicks won 53, so I anchor on the 53 actual wins and add only the change in expected wins. That way the model does not credit the plan with the 3.4 wins of bad luck from last season.</p>
+  <p>The shot mix and rotation change works through points scored. One extra point of margin is worth about 2.1 wins at the Knicks' scoring level. The bench salary cut and the sports science unit work through wins directly, because they change who plays and how many games the stars miss, not the team's scoring rate. Bench production of about 0.15 wins per $1 million of bench salary comes from the Win Shares of the players near the end of the rotation (derived). The sports science unit needs about $2.5 million of base staff and equipment before it saves any games, and each $1 million above that saves about eight games of a top player, which is about one win (Towns produced about 0.13 Win Shares per game).</p>
+  <p>Playoff probability uses a logistic curve centered on 44 wins with a spread of 2.5 wins, my assumed cut line for a top six seed in the East.</p>
+  <h3>Section B (money)</h3>
+  <p>The baseline is derived Knicks FY2026 revenue of $816.6 million and operating income of $59.3 million. The annual report does not split revenue by team, so I split each MSGS revenue category by the Knicks' 70.8% share of MSGS revenue. Regular season tickets are an estimated $185 million of the $379.7 million in event revenue. On the cost side, payroll, luxury tax and revenue sharing come from Spotrac and the annual report, and the remaining direct operating costs, SG&A and depreciation are derived so that the lines add up to the audited totals.</p>
+  <p>Every new dollar of local revenue (tickets, wins and the club) loses 10% to NBA revenue sharing, based on the $66.1 million revenue sharing charge in FY2026. Each extra win brings in $1.5 million, from about $7.3 million of event revenue per home date and about one extra home playoff game for every five regular season wins. The luxury tax uses the 2025/26 brackets of $5.685 million at rates of $1.00, $1.25, $3.50, $4.75, $5.25 and $5.75, which reproduces the audited $44.4 million bill.</p>
+  <h3>Simplifications</h3>
+  <p>Base revenue and costs are held flat for five years. Revenue sharing is a fixed 10% of new local revenue. The tax uses the non repeater schedule and the 2025/26 tax line. The model ignores income taxes and interest, because operating income is measured before both. It assumes no major injuries beyond what the sports science unit changes. The club section premium and regular season ticket revenue are estimates, because the filings do not split revenue by team or by seat.</p>
+</section>
+
+<footer>Knicks Franchise Improvement Plan · Interactive model · Built with HTML, CSS, JavaScript and Chart.js</footer>
+</main>
+
+<script>
+/* =====================================================================
+   1. BASELINE DATA  (all dollars in $ millions)
+   Every number here comes from the workbook. Labels say where it came from.
+   ===================================================================== */
+const B = {
+  games: 82,            // regular season games
+  homeGames: 41,        // home games used for the club section
+  W0: 53,               // actual 2025/26 wins (Reported, Basketball Reference)
+  PF: 116.5,            // points scored per game (Reported)
+  PA: 110.1,            // points allowed per game (Reported)
+  k: 14,                // Pythagorean exponent for the NBA (Reported, Basketball Reference)
+  capacity: 19812,      // MSG basketball capacity (Reported)
+  attendance: 19812,    // 2025/26 average attendance, a sellout (Reported)
+  taxPayroll: 207.423,  // luxury tax payroll (Reported, Spotrac)
+  taxLine: 187.895,     // 2025/26 luxury tax line (Reported)
+  luxTax: 44.437,       // FY2026 luxury tax expense (Audited)
+  revShare: 66.065,     // FY2026 NBA revenue sharing provision (Audited)
+  directOpex: 571.097,  // Knicks direct operating expenses (Derived: MSGS minus Rangers)
+  sga: 184.438,         // Knicks SG&A (Derived)
+  revenue: 816.552,     // Knicks revenue FY2026 (Derived)
+  oi: 59.342,           // Knicks operating income FY2026 (Derived)
+  gate: 185.0,          // regular season ticket revenue (Estimated, see report 4.2)
+  // MSGS revenue by category, both teams (Audited, FY2026)
+  msgs: {event: 536.546, media: 295.740, spons: 255.349, league: 66.187, total: 1153.822},
+  localTV: 90.4         // Knicks local media rights fee (Derived: MSGS minus Rangers)
+};
+B.over = B.taxPayroll - B.taxLine;          // $19.528M over the tax line
+B.share = B.revenue / B.msgs.total;         // Knicks share of MSGS revenue, 70.8%
+B.avgPrice = B.gate * 1e6 / (B.attendance * B.homeGames); // average regular season ticket, about $228
+
+// Revenue lines: each MSGS category times the Knicks share, so they add to $816.6M exactly.
+const event = B.msgs.event * B.share;
+const media = B.msgs.media * B.share;
+B.revLines = [
+  {key:'tix',   name:'Regular season tickets',                     v:B.gate,                        tag:'Estimated'},
+  {key:'event', name:'Other event revenue (playoffs, food, merch)', v:event - B.gate,                tag:'Derived'},
+  {key:'local', name:'Local media rights (MSG Networks)',          v:B.localTV,                     tag:'Derived'},
+  {key:'natl',  name:'National media and other media',             v:media - B.localTV,             tag:'Derived'},
+  {key:'spons', name:'Sponsorship, signage and suites',            v:B.msgs.spons * B.share,        tag:'Derived'},
+  {key:'league',name:'League distributions and other',             v:B.msgs.league * B.share,       tag:'Derived'},
+  {key:'club',  name:'Premium club section (new)',                 v:0,                             tag:'Modeled'}
+];
+// Cost lines: other operating costs and depreciation are the pieces left over so totals match the audit.
+B.otherOpex = B.directOpex - B.taxPayroll - B.luxTax - B.revShare;
+B.depOther  = B.revenue - B.directOpex - B.sga - B.oi;
+B.costLines = [
+  {key:'pay',   name:'Player payroll',                       v:B.taxPayroll, tag:'Reported'},
+  {key:'tax',   name:'Luxury tax',                           v:B.luxTax,     tag:'Audited'},
+  {key:'rs',    name:'NBA revenue sharing',                  v:B.revShare,   tag:'Audited'},
+  {key:'opex',  name:'Other direct operating costs',         v:B.otherOpex,  tag:'Derived'},
+  {key:'sga',   name:'Selling, general and administrative',  v:B.sga,        tag:'Derived'},
+  {key:'dep',   name:'Depreciation and other',               v:B.depOther,   tag:'Derived'},
+  {key:'sci',   name:'Sports science unit (new)',            v:0,            tag:'Modeled'},
+  {key:'csvc',  name:'Club section service costs (new)',     v:0,            tag:'Modeled'},
+  {key:'cdep',  name:'Club section depreciation (new)',      v:0,            tag:'Modeled'}
+];
+
+/* =====================================================================
+   2. ASSUMPTIONS the reader can edit (panel 2, advanced)
+   ===================================================================== */
+const A = {
+  mrw: 1.5,        // $M of event and playoff revenue per extra win (Modeled)
+  rs: 0.10,        // share of new local revenue lost to NBA revenue sharing (Estimated)
+  r: 0.08,         // discount rate for NPV (Assumption)
+  elas: -0.3,      // price elasticity of ticket demand, inelastic as in Fort (2004) (Assumption)
+  excess: 0.05,    // demand above capacity at today's prices (Assumption: sellouts, resale above face)
+  center: 44,      // wins at which playoff probability is 50% (Assumption)
+  spread: 2.5,     // how fast playoff probability rises around the center (Assumption)
+  capex: 15,       // club section build cost, $M (Estimated)
+  life: 10,        // years to depreciate the club section (Assumption)
+  csvc: 1.0,       // club section yearly service cost, $M (Estimated)
+  seats: 400,      // seats converted to the club section
+  winPerM: 0.15,   // wins lost per $1M of bench salary cut (Derived from Win Shares)
+  sciFloor: 2.5    // sports science spending needed before any games are saved, $M (Assumption)
+};
+const ASSUME_UI = [
+  ['mrw','Revenue per extra win ($M)',0.1,'Modeled'],
+  ['rs','Revenue sharing rate on new local revenue',0.01,'Estimated'],
+  ['r','Discount rate',0.005,'Assumption'],
+  ['elas','Price elasticity of ticket demand',0.05,'Assumption'],
+  ['excess','Excess demand at current prices',0.01,'Assumption'],
+  ['center','Playoff cut line (wins)',1,'Assumption'],
+  ['capex','Club section build cost ($M)',1,'Estimated'],
+  ['csvc','Club service cost per year ($M)',0.1,'Estimated'],
+  ['winPerM','Wins lost per $1M of bench salary',0.01,'Derived']
+];
+
+/* =====================================================================
+   3. RECOMMENDATIONS: one slider each, with low, base and high values
+   ===================================================================== */
+const RECS = [
+  { id:'net', area:'League performance', name:'Shot mix and rotation change',
+    unit:'pts', min:0, max:3, step:0.1, low:0.5, base:1.0, high:2.0,
+    fmt:v=>'+'+v.toFixed(1)+' pts/game',
+    range:'0 to +3.0 points of scoring margin per game. Three points would still leave the Knicks short of Oklahoma City\'s margin, so the top of the range is ambitious but possible.',
+    mech:'More three point attempts (42.8% to about 45% of shots) and 10 to 12 more bench minutes a night raise points scored. The Pythagorean formula converts each point of margin into about 2.1 wins.',
+    ev:[['Hakes & Sauer (2006)','https://doi.org/10.1257/jep.20.3.173'],['Basketball Reference 2025/26 season summary','https://www.basketball-reference.com/leagues/NBA_2026.html']],
+    risk:'Brunson and Towns score many points from the middle of the floor. Forcing more threes could lower their efficiency.'},
+  { id:'price', area:'Financial', name:'Dynamic ticket pricing', unit:'%',
+    min:0, max:12, step:0.5, low:3, base:5, high:8,
+    fmt:v=>'+'+v.toFixed(1)+'% avg price',
+    range:'0% to +12%. With 5% excess demand and an elasticity of −0.3, prices can rise about 16% before seats go empty, so 12% keeps a safety margin.',
+    mech:'The arena sells out every night, so demand at current prices exceeds 19,812 seats. Pricing by opponent, day and resale price raises the average without losing fans.',
+    ev:[['Fort (2004)','https://doi.org/10.1002/mde.1108'],['Shapiro & Drayer (2014)','https://doi.org/10.1016/j.smr.2013.05.002'],['Berri, Schmidt & Brook (2004)','https://doi.org/10.1177/1527002503254051']],
+    risk:'Fan backlash if prices jump during a slump, and resale sites undercutting the team on weak nights.'},
+  { id:'trim', area:'Personnel', name:'Bench salary cut', unit:'$M',
+    min:0, max:12, step:0.5, low:2, base:5, high:10,
+    fmt:v=>'$'+v.toFixed(1)+'M cut',
+    range:'$0 to $12M. The top is about the size of the largest bench contract (Mitchell Robinson, $12.95M).',
+    mech:'The Knicks sit in the top tax brackets, so each dollar of bench salary costs $3.50 to $4.75 in tax. A $5M cut saves $25.6M and costs about 0.75 wins.',
+    ev:[['Scully (1974)','https://www.jstor.org/stable/1815242'],['Krautmann (1999)','https://ideas.repec.org/a/oup/ecinqu/v37y1999i2p369-81.html'],['Szymanski (2003)','https://doi.org/10.1257/002205103771800004'],['Spotrac tax table','https://www.spotrac.com/nba/new-york-knicks/tax']],
+    risk:'Second apron trade rules may leave no partner. An injury to a starter exposes a thinner bench.'},
+  { id:'prem', area:'Infrastructure', name:'Premium club section (400 seats)', unit:'$',
+    min:0, max:800, step:25, low:350, base:500, high:650,
+    fmt:v=> v===0 ? 'Not built' : '$'+v.toFixed(0)+' premium/seat/game',
+    range:'$0 to $800 premium per seat per game. At $0 the section is not built and costs nothing. $800 is roughly what top lower bowl seats resell for above face value on big nights (estimated).',
+    mech:'Product differentiation: the same 400 seats are sold as a club with lounge access to fans with higher willingness to pay. Costs $15M to build (from Year 1) and $1M a year to run. Opens in Year 2.',
+    ev:[['Fort (2004)','https://doi.org/10.1002/mde.1108'],['Forbes Australia (2025)','https://www.forbes.com.au/news/sport/ranked-the-richest-nba-teams-of-2025/'],['Arena license agreement','https://www.sec.gov/Archives/edgar/data/1795250/000119312520076863/d834095dex104.htm']],
+    risk:'MSG Entertainment must approve the build and takes 50% of food and beverage profit. The city permit ends in 2028.'},
+  { id:'sci', area:'Management', name:'Sports science and load management unit', unit:'$M',
+    min:0, max:6, step:0.25, low:3, base:4, high:5,
+    fmt:v=> v===0 ? 'No unit' : '$'+v.toFixed(2)+'M per year',
+    range:'$0 to $6M a year. The first $2.5M pays for base staff and equipment. Each $1M above that saves about 8 games of a top player, or about 1 win.',
+    mech:'Fewer games missed by the oldest contender in the league. The core missed about 68 games in 2025/26.',
+    ev:[['Esteves et al. (2021)','https://doi.org/10.1080/17461391.2020.1736179'],['Berri, Leeds, Leeds & Mondello (2009)','https://ideas.repec.org/a/jsf/intjsf/v4y2009i2p75-93.html']],
+    risk:'Benefits are hard to prove. Players and agents must trust the program.'}
+];
+const SCEN = {Before:{}, Low:{}, Base:{}, High:{}};
+RECS.forEach(r=>{ SCEN.Before[r.id]=0; SCEN.Low[r.id]=r.low; SCEN.Base[r.id]=r.base; SCEN.High[r.id]=r.high; });
+
+/* =====================================================================
+   4. ENGINE FUNCTIONS
+   ===================================================================== */
+
+// Pythagorean expected wins over 82 games.
+function pyth(pf, pa){ return B.games * Math.pow(pf,B.k) / (Math.pow(pf,B.k) + Math.pow(pa,B.k)); }
+
+// NBA 2025/26 luxury tax: $5.685M brackets, rate rises in each bracket (non repeater).
+// Each extra bracket above the sixth adds $0.50 to the rate.
+function taxBill(over){
+  const size = 5.685, rates = [1.00,1.25,3.50,4.75,5.25,5.75];
+  let t = 0, left = over, i = 0;
+  while (left > 0){
+    const rate = i < rates.length ? rates[i] : rates[rates.length-1] + 0.5*(i-rates.length+1);
+    t += Math.min(left,size) * rate;
+    left -= size; i++;
+  }
+  return t;
+}
+
+// Playoff probability: logistic curve around the cut line.
+function playoffProb(w){ return 1 / (1 + Math.exp(-(w - A.center) / A.spread)); }
+
+// THE MODEL. inp = slider values. only = optional list of recommendations to switch on (for checks and NPV by rec).
+function run(inp, only){
+  const on = id => !only || only.includes(id);
+  const net   = on('net')   ? inp.net : 0;
+  const price = on('price') ? inp.price/100 : 0;
+  const trim  = on('trim')  ? inp.trim : 0;
+  const prem  = on('prem')  ? inp.prem : 0;
+  const sci   = on('sci')   ? inp.sci : 0;
+
+  /* ---------- SECTION A: wins ---------- */
+  const pyBase = pyth(B.PF, B.PA);
+  const wShot  = pyth(B.PF + net, B.PA) - pyBase;       // wins from the extra scoring margin
+  const wTrim  = -A.winPerM * trim;                      // wins lost with the bench salary
+  const wSci   = Math.max(0, sci - A.sciFloor);          // wins from games saved
+  const dW     = wShot + wTrim + wSci;
+  const wins   = B.W0 + dW;
+  const winPct = wins / B.games;
+  const pp0    = playoffProb(B.W0), pp = playoffProb(wins);
+
+  /* ---------- SECTION B: money, one year at a time ---------- */
+  // Attendance: demand starts above capacity. A price rise cuts demand by the elasticity.
+  const demand = B.capacity * (1 + A.excess) * (1 + A.elas * price);
+  const att    = Math.min(B.capacity, demand);
+  const gateNew = B.gate * (att / B.capacity) * (1 + price);     // new regular season ticket revenue
+  const dGate  = gateNew - B.gate;
+  const dWinRev = A.mrw * dW;                                     // event and playoff money from wins
+  const clubRev = prem > 0 ? A.seats * B.homeGames * prem / 1e6 : 0; // full year club revenue
+  const built  = prem > 0;
+  const dTax   = taxBill(B.over) - taxBill(Math.max(0, B.over - trim)); // tax saved by the cut
+
+  const years = [];
+  for (let t = 1; t <= 5; t++){
+    const club = (built && t >= 2) ? clubRev : 0;                 // club opens in Year 2
+    const rev = {};
+    B.revLines.forEach(l => rev[l.key] = l.v);
+    rev.tix   += dGate;
+    rev.event += dWinRev;
+    rev.club  += club;
+    const newLocal = dGate + dWinRev + club;                      // local revenue the NBA shares
+    const cost = {};
+    B.costLines.forEach(l => cost[l.key] = l.v);
+    cost.pay  -= trim;
+    cost.tax  -= dTax;
+    cost.rs   += A.rs * newLocal;
+    cost.sci  += sci;
+    cost.csvc += (built && t >= 2) ? A.csvc : 0;
+    cost.cdep += (built && t >= 2) ? A.capex / A.life : 0;
+    const totRev  = Object.values(rev).reduce((a,b)=>a+b,0);
+    const totCost = Object.values(cost).reduce((a,b)=>a+b,0);
+    const oi = totRev - totCost;
+    const dOI = oi - B.oi;
+    const capex = (built && t === 1) ? A.capex : 0;
+    const cf = dOI + cost.cdep - capex;                           // cash flow = change in OI + depreciation − capital
+    years.push({t, rev, cost, totRev, totCost, oi, dOI, capex, cf, dep:cost.cdep, att});
+  }
+  const npv = years.reduce((s,y)=> s + y.cf / Math.pow(1 + A.r, y.t), 0);
+  return {net, price, trim, prem, sci, wShot, wTrim, wSci, dW, wins, winPct, pp0, pp, pyBase,
+          att, dGate, dWinRev, clubRev, dTax, years, npv, y2:years[1]};
+}
+
+/* =====================================================================
+   5. PAGE: build sliders and wire everything up
+   ===================================================================== */
+let cur = {...SCEN.Base};
+let tornMode = 'oi';
+const $ = id => document.getElementById(id);
+const fm = (v,d=1) => (v<0?'−$':'$') + Math.abs(v).toFixed(d) + 'M';
+const fs = (v,d=1,u='') => (v>=0?'+':'−') + Math.abs(v).toFixed(d) + u;
+const pct = (v,d=1) => (v*100).toFixed(d) + '%';
+const tag = t => `<span class="tag ${t}">${t}</span>`;
+const cls = v => v > 1e-9 ? 'up' : (v < -1e-9 ? 'down' : '');
+
+function buildRecs(){
+  $('recs').innerHTML = RECS.map(r => {
+    const pos = v => ((v - r.min) / (r.max - r.min) * 100) + '%';
+    return `<div class="rec">
+      <div class="top"><div><div class="area">${r.area}</div><div class="name">${r.name}</div></div>
+      <div class="val" id="v_${r.id}"></div></div>
+      <input type="range" id="s_${r.id}" min="${r.min}" max="${r.max}" step="${r.step}">
+      <div class="ticks"><span style="left:0%;transform:none">${r.min}</span>
+        <span style="left:${pos(r.low)}">Low <b>${r.low}</b></span>
+        <span style="left:${pos(r.base)}">Base <b>${r.base}</b></span>
+        <span style="left:${pos(r.high)}">High <b>${r.high}</b></span>
+        <span style="right:0;left:auto;transform:none">${r.max}</span></div>
+      <div class="effect" id="e_${r.id}"></div>
+      <details><summary>Why this range, evidence and risk</summary>
+        <p><b>Range.</b> ${r.range}</p><p><b>Mechanism.</b> ${r.mech}</p>
+        <p><b>Evidence.</b> ${r.ev.map(e=>`<a href="${e[1]}" target="_blank" rel="noopener">${e[0]}</a>`).join(' · ')}</p>
+        <p><b>Main risk.</b> ${r.risk}</p></details>
+    </div>`;
+  }).join('');
+  RECS.forEach(r => $('s_'+r.id).addEventListener('input', e => { cur[r.id] = parseFloat(e.target.value); render(); }));
+
+  $('assume').innerHTML = ASSUME_UI.map(([k,l,s,t]) =>
+    `<label>${l} ${tag(t)}<input type="number" id="a_${k}" step="${s}" value="${A[k]}"></label>`).join('');
+  ASSUME_UI.forEach(([k]) => $('a_'+k).addEventListener('input', e => {
+    const v = parseFloat(e.target.value); if (!isNaN(v)) { A[k] = v; render(); } }));
+
+  document.querySelectorAll('#scenButtons button').forEach(b => b.addEventListener('click', () => {
+    cur = {...SCEN[b.dataset.s]}; render(); }));
+  document.querySelectorAll('#tornToggle button').forEach(b => b.addEventListener('click', () => {
+    tornMode = b.dataset.m;
+    document.querySelectorAll('#tornToggle button').forEach(x => x.classList.toggle('on', x === b));
+    render(); }));
+}
+
+function activeScenario(){
+  for (const s of ['Before','Low','Base','High'])
+    if (RECS.every(r => Math.abs(cur[r.id] - SCEN[s][r.id]) < 1e-9)) return s;
+  return null;
+}
+
+function buildBaseline(){
+  const rows = [
+    ['Games played', B.games, 'Reported'],
+    ['Wins / losses', '53 / 29', 'Reported'],
+    ['Win %', (B.W0/B.games).toFixed(3), 'Derived'],
+    ['Points scored per game', B.PF, 'Reported'],
+    ['Points allowed per game', B.PA, 'Reported'],
+    ['Pythagorean expected wins (exp. 14)', pyth(B.PF,B.PA).toFixed(1), 'Derived'],
+    ['Playoff result', 'NBA champions', 'Reported'],
+    ['Average attendance', B.attendance.toLocaleString(), 'Reported'],
+    ['Basketball capacity', B.capacity.toLocaleString(), 'Reported'],
+    ['Average regular season ticket', '$' + B.avgPrice.toFixed(0), 'Estimated'],
+    ['Luxury tax payroll', fm(B.taxPayroll), 'Reported'],
+    ['Amount over the tax line', fm(B.over), 'Derived'],
+    ['Payroll + tax per win', fm((B.taxPayroll + B.luxTax)/B.W0,2), 'Derived']
+  ];
+  $('baseTeam').innerHTML = '<tr><th>Item</th><th>Value</th><th class="l">Label</th></tr>' +
+    rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="l">${tag(r[2])}</td></tr>`).join('');
+  let h = '<tr><th>Line ($M)</th><th>FY2026</th><th class="l">Label</th></tr>';
+  B.revLines.filter(l=>l.key!=='club').forEach(l => h += `<tr><td>${l.name}</td><td>${l.v.toFixed(1)}</td><td class="l">${tag(l.tag)}</td></tr>`);
+  h += `<tr class="total"><td>Total revenue</td><td>${B.revenue.toFixed(1)}</td><td class="l">${tag('Derived')}</td></tr>`;
+  B.costLines.filter(l=>l.v>0).forEach(l => h += `<tr><td>${l.name}</td><td>${l.v.toFixed(1)}</td><td class="l">${tag(l.tag)}</td></tr>`);
+  h += `<tr class="total"><td>Operating income</td><td>${B.oi.toFixed(1)}</td><td class="l">${tag('Derived')}</td></tr>`;
+  h += `<tr><td>Operating margin</td><td>${pct(B.oi/B.revenue)}</td><td class="l">${tag('Derived')}</td></tr>`;
+  $('baseMoney').innerHTML = h;
+}
+
+/* =====================================================================
+   6. RENDER: runs on every change
+   ===================================================================== */
+const charts = {};
+function chart(id, cfg){
+  if (!window.Chart){ const c = $(id); if (c && !c.dataset.msg){ c.parentNode.innerHTML = '<div class="nochart">Chart needs an internet connection to load Chart.js. All tables still work.</div>'; } return; }
+  if (charts[id]){ charts[id].data = cfg.data; charts[id].options = cfg.options; charts[id].update('none'); }
+  else charts[id] = new Chart($(id), cfg);
+}
+
+function render(){
+  const M = run(cur), b4 = run(SCEN.Before), y2 = M.y2, b2 = b4.y2;
+  const s = activeScenario();
+
+  // sliders and their live effects
+  RECS.forEach(r => { $('s_'+r.id).value = cur[r.id]; $('v_'+r.id).textContent = r.fmt(cur[r.id]); });
+  $('e_net').innerHTML   = `Adds <b>${fs(M.wShot,2)}</b> wins and <b>${fm(A.mrw*M.wShot)}</b> of event and playoff revenue a year.`;
+  $('e_price').innerHTML = `Ticket revenue <b>${fs(M.dGate,1,'M')}</b> a year. Attendance stays at <b>${Math.round(M.att).toLocaleString()}</b> per game.`;
+  $('e_trim').innerHTML  = `Saves <b>${fm(M.trim)}</b> salary + <b>${fm(M.dTax)}</b> luxury tax = <b>${fm(M.trim+M.dTax)}</b> a year. Costs <b>${Math.abs(M.wTrim).toFixed(2)}</b> wins.`;
+  $('e_prem').innerHTML  = M.prem>0 ? `Club revenue <b>${fm(M.clubRev)}</b> a year from Year 2. Costs ${fm(A.capex,0)} to build plus ${fm(A.csvc)} a year.` : 'Section not built. No revenue, no cost.';
+  $('e_sci').innerHTML   = M.sci>0 ? `Costs <b>${fm(M.sci,2)}</b> a year and adds <b>${fs(M.wSci,2)}</b> wins.` : 'No unit. No cost, no wins.';
+
+  document.querySelectorAll('#scenButtons button').forEach(x => x.classList.toggle('on', x.dataset.s === s));
+  $('scenNote').textContent = s ? `Showing the ${s} scenario.` : 'Showing your own slider settings.';
+
+  // KPI tiles
+  const k = (lbl,big,chg) => `<div class="kpi"><div class="lbl">${lbl}</div><div class="big">${big}</div><div class="chg">${chg}</div></div>`;
+  $('kpis').innerHTML =
+    k('Projected wins', M.wins.toFixed(1), `<span class="${cls(M.dW)}">${fs(M.dW,1)} vs 53 before</span>`) +
+    k('Playoff probability', pct(M.pp), `<span class="${cls(M.pp-M.pp0)}">${fs((M.pp-M.pp0)*100,1)} pts vs ${pct(M.pp0)}</span>`) +
+    k('Operating income, Year 2', fm(y2.oi), `<span class="${cls(y2.dOI)}">${fs(y2.dOI,1,'M')} vs ${fm(B.oi)}</span>`) +
+    k('Five year NPV at '+(A.r*100).toFixed(1)+'%', fm(M.npv), `Revenue Year 2: ${fm(y2.totRev)}`);
+
+  // Section A table
+  $('winTable').innerHTML = `<tr><th>Wins</th><th>Before</th><th>After</th><th>Change</th></tr>
+    <tr><td>Shot mix and rotation</td><td>0.0</td><td>${M.wShot.toFixed(2)}</td><td class="${cls(M.wShot)}">${fs(M.wShot,2)}</td></tr>
+    <tr><td>Bench salary cut</td><td>0.0</td><td>${M.wTrim.toFixed(2)}</td><td class="${cls(M.wTrim)}">${fs(M.wTrim,2)}</td></tr>
+    <tr><td>Sports science unit</td><td>0.0</td><td>${M.wSci.toFixed(2)}</td><td class="${cls(M.wSci)}">${fs(M.wSci,2)}</td></tr>
+    <tr><td>Points scored per game</td><td>${B.PF.toFixed(1)}</td><td>${(B.PF+M.net).toFixed(1)}</td><td>${fs(M.net,1)}</td></tr>
+    <tr><td>Pythagorean expected wins</td><td>${M.pyBase.toFixed(1)}</td><td>${(M.pyBase+M.wShot).toFixed(1)}</td><td>${fs(M.wShot,1)}</td></tr>
+    <tr class="total"><td>Projected wins</td><td>53.0</td><td>${M.wins.toFixed(1)}</td><td class="${cls(M.dW)}">${fs(M.dW,1)}</td></tr>
+    <tr><td>Win %</td><td>${(53/82).toFixed(3)}</td><td>${M.winPct.toFixed(3)}</td><td>${fs(M.winPct-53/82,3)}</td></tr>
+    <tr><td>Playoff probability</td><td>${pct(M.pp0)}</td><td>${pct(M.pp)}</td><td>${fs((M.pp-M.pp0)*100,1,' pts')}</td></tr>`;
+  chart('winChart', {type:'line', data:{
+      datasets:[{label:'Playoff probability curve', data:Array.from({length:61},(_,i)=>({x:35+i/2, y:playoffProb(35+i/2)*100})), borderColor:'#0b4f9c', pointRadius:0, tension:.3},
+                {label:'Before', type:'scatter', data:[{x:53, y:playoffProb(53)*100}], pointRadius:7, pointBackgroundColor:'#9aa4af'},
+                {label:'After', type:'scatter', data:[{x:M.wins, y:M.pp*100}], pointRadius:7, pointBackgroundColor:'#e8711c'}]},
+    options:{maintainAspectRatio:false, animation:false, scales:{x:{type:'linear',min:35,max:65,title:{display:true,text:'Regular season wins'}}, y:{min:0,max:100,title:{display:true,text:'Playoff probability (%)'}}},
+      plugins:{legend:{position:'bottom'}}}});
+
+  // Section B table (Year 2)
+  let h = '<tr><th>Year 2 ($M)</th><th>Before</th><th>After</th><th>Change</th><th class="l">Driver</th></tr>';
+  const drv = {tix:'Dynamic pricing', event:'Wins from Section A × $'+A.mrw+'M', club:'Premium club section', pay:'Bench salary cut',
+               tax:'Bench salary cut × tax brackets', rs:(A.rs*100).toFixed(0)+'% of new local revenue', sci:'Sports science unit', csvc:'Premium club section', cdep:'$'+A.capex+'M ÷ '+A.life+' years'};
+  B.revLines.forEach(l => { const a = y2.rev[l.key], d = a - l.v;
+    h += `<tr><td>${l.name}</td><td>${l.v.toFixed(1)}</td><td>${a.toFixed(1)}</td><td class="${cls(d)}">${Math.abs(d)<1e-9?'0.0':fs(d,1)}</td><td class="l">${drv[l.key]||'Held flat'}</td></tr>`; });
+  h += `<tr class="total"><td>Total revenue</td><td>${b2.totRev.toFixed(1)}</td><td>${y2.totRev.toFixed(1)}</td><td class="${cls(y2.totRev-b2.totRev)}">${fs(y2.totRev-b2.totRev,1)}</td><td></td></tr>`;
+  B.costLines.forEach(l => { const a = y2.cost[l.key], d = a - l.v;
+    h += `<tr><td>${l.name}</td><td>${l.v.toFixed(1)}</td><td>${a.toFixed(1)}</td><td class="${cls(-d)}">${Math.abs(d)<1e-9?'0.0':fs(d,1)}</td><td class="l">${drv[l.key]||'Held flat'}</td></tr>`; });
+  h += `<tr class="total"><td>Total costs</td><td>${b2.totCost.toFixed(1)}</td><td>${y2.totCost.toFixed(1)}</td><td class="${cls(b2.totCost-y2.totCost)}">${fs(y2.totCost-b2.totCost,1)}</td><td></td></tr>`;
+  h += `<tr class="total"><td>Operating income</td><td>${b2.oi.toFixed(1)}</td><td>${y2.oi.toFixed(1)}</td><td class="${cls(y2.dOI)}">${fs(y2.dOI,1)}</td><td></td></tr>`;
+  h += `<tr><td>Operating margin</td><td>${pct(b2.oi/b2.totRev)}</td><td>${pct(y2.oi/y2.totRev)}</td><td></td><td></td></tr>`;
+  h += `<tr><td>Attendance per game</td><td>${B.capacity.toLocaleString()}</td><td>${Math.round(y2.att).toLocaleString()}</td><td></td><td class="l">Capped at capacity</td></tr>`;
+  $('finTable').innerHTML = h;
+
+  // Comparison table
+  const cols = ['Before','Low','Base','High'].map(n => [n, run(SCEN[n])]).concat([['Your settings', M]]);
+  const rowsC = [
+    ['Projected wins', m=>m.wins.toFixed(1)], ['Win %', m=>m.winPct.toFixed(3)], ['Playoff probability', m=>pct(m.pp)],
+    ['Revenue, Year 2', m=>fm(m.y2.totRev)], ['Total costs, Year 2', m=>fm(m.y2.totCost)],
+    ['Operating income, Year 2', m=>fm(m.y2.oi)], ['Operating margin, Year 2', m=>pct(m.y2.oi/m.y2.totRev)],
+    ['Five year NPV', m=>fm(m.npv)]];
+  $('compTable').innerHTML = '<tr><th>Measure</th>' + cols.map(c=>`<th>${c[0]}</th>`).join('') + '</tr>' +
+    rowsC.map(r => '<tr><td>'+r[0]+'</td>' + cols.map(c=>`<td>${r[1](c[1])}</td>`).join('') + '</tr>').join('');
+
+  // Before vs after charts
+  const ba = (id, title, a, b) => chart(id, {type:'bar', data:{labels:['Before','After'], datasets:[{data:[a,b], backgroundColor:['#9aa4af','#e8711c']}]},
+    options:{maintainAspectRatio:false, animation:false, plugins:{legend:{display:false}, title:{display:true,text:title}},
+      scales:{y:{beginAtZero: id!=='baChartW', min: id==='baChartW'?40:undefined}}}});
+  ba('baChartW','Wins', 53, +M.wins.toFixed(1));
+  ba('baChartR','Revenue, Year 2 ($M)', +b2.totRev.toFixed(1), +y2.totRev.toFixed(1));
+  ba('baChartO','Operating income, Year 2 ($M)', +b2.oi.toFixed(1), +y2.oi.toFixed(1));
+
+  // Tornado: around Base
+  const baseRun = run(SCEN.Base);
+  const metric = m => tornMode === 'oi' ? m.y2.oi : m.wins;
+  const tor = RECS.map(r => {
+    const lo = run({...SCEN.Base, [r.id]: r.low}), hi = run({...SCEN.Base, [r.id]: r.high});
+    return {name:r.name, lo:metric(lo), hi:metric(hi)};
+  }).sort((a,b)=> Math.abs(b.hi-b.lo) - Math.abs(a.hi-a.lo));
+  const bm = metric(baseRun);
+  chart('tornChart', {type:'bar', data:{labels:tor.map(t=>t.name),
+      datasets:[{label:'Low value', data:tor.map(t=>[bm, t.lo]), backgroundColor:'#9aa4af'},
+                {label:'High value', data:tor.map(t=>[bm, t.hi]), backgroundColor:'#e8711c'}]},
+    options:{indexAxis:'y', maintainAspectRatio:false, animation:false,
+      scales:{x:{ // zoom the axis to the bars so small ranges are visible
+          min: Math.floor(Math.min(bm, ...tor.map(t=>Math.min(t.lo,t.hi))) - (tornMode==='oi'?5:0.5)),
+          max: Math.ceil(Math.max(bm, ...tor.map(t=>Math.max(t.lo,t.hi))) + (tornMode==='oi'?5:0.5)),
+          title:{display:true,text: tornMode==='oi' ? 'Year 2 operating income ($M), Base = '+bm.toFixed(1) : 'Projected wins, Base = '+bm.toFixed(1)}}, y:{stacked:true}},
+      plugins:{legend:{position:'bottom'}}}});
+  const u = tornMode==='oi' ? (v=>fm(v)) : (v=>v.toFixed(1));
+  $('tornTable').innerHTML = '<tr><th>Recommendation</th><th>At Low</th><th>At Base</th><th>At High</th><th>Range</th></tr>' +
+    tor.map(t=>`<tr><td>${t.name}</td><td>${u(t.lo)}</td><td>${u(bm)}</td><td>${u(t.hi)}</td><td>${Math.abs(t.hi-t.lo).toFixed(1)}</td></tr>`).join('');
+
+  // Multi year
+  $('rShow').textContent = (A.r*100).toFixed(1);
+  let my = '<tr><th>$M</th>' + M.years.map(y=>`<th>Year ${y.t}<br><span style="font-weight:400">${2026+y.t}/${(27+y.t)%100}</span></th>`).join('') + '</tr>';
+  const line = (n,f,bold) => `<tr${bold?' class="total"':''}><td>${n}</td>` + M.years.map(y=>`<td>${f(y)}</td>`).join('') + '</tr>';
+  my += line('Revenue', y=>y.totRev.toFixed(1));
+  my += line('Operating income', y=>y.oi.toFixed(1));
+  my += line('Change in operating income', y=>fs(y.dOI,1));
+  my += line('+ Added depreciation', y=>y.dep.toFixed(1));
+  my += line('− Capital spending', y=>y.capex.toFixed(1));
+  my += line('Incremental cash flow', y=>fs(y.cf,1), true);
+  my += line('Discounted cash flow', y=>fs(y.cf/Math.pow(1+A.r,y.t),1));
+  let cum = 0; my += line('Cumulative cash flow', y=>{cum += y.cf; return fs(cum,1);});
+  my += `<tr class="total"><td>Five year NPV</td><td colspan="5" style="text-align:left">${fm(M.npv)} at ${(A.r*100).toFixed(1)}%</td></tr>`;
+  $('mytable').innerHTML = my;
+  chart('myChart', {type:'bar', data:{labels:M.years.map(y=>'Year '+y.t),
+      datasets:[{type:'line', label:'Operating income, plan', data:M.years.map(y=>+y.oi.toFixed(1)), borderColor:'#0b4f9c', backgroundColor:'#0b4f9c'},
+                {type:'line', label:'Operating income, before', data:M.years.map(()=>+B.oi.toFixed(1)), borderColor:'#9aa4af', borderDash:[5,4], pointRadius:0},
+                {label:'Incremental cash flow', data:M.years.map(y=>+y.cf.toFixed(1)), backgroundColor:'#e8711c'}]},
+    options:{maintainAspectRatio:false, animation:false, plugins:{legend:{position:'bottom'}}, scales:{y:{title:{display:true,text:'$M'}}}}});
+  $('npvTable').innerHTML = '<tr><th>Recommendation alone</th><th>Wins</th><th>Year 2 OI change</th><th>NPV</th></tr>' +
+    RECS.map(r => { const m = run(cur,[r.id]); return `<tr><td>${r.name}</td><td class="${cls(m.dW)}">${fs(m.dW,2)}</td><td class="${cls(m.y2.dOI)}">${fs(m.y2.dOI,1,'M')}</td><td class="${cls(m.npv)}">${fm(m.npv)}</td></tr>`; }).join('') +
+    `<tr class="total"><td>All together</td><td>${fs(M.dW,2)}</td><td>${fs(y2.dOI,1,'M')}</td><td>${fm(M.npv)}</td></tr>`;
+
+  renderChecks(M, b4);
+}
+
+/* =====================================================================
+   7. MODEL CHECKS
+   ===================================================================== */
+function renderChecks(M, b4){
+  const c = [];
+  const add = (ok, name, detail) => c.push({ok, name, detail});
+  const rGap = Math.abs(b4.y2.totRev - B.revenue) / B.revenue, oGap = Math.abs(b4.y2.oi - B.oi) / Math.abs(B.oi);
+  add(rGap < 0.02, 'Before reproduces audited revenue (within 2%)', `Model ${fm(b4.y2.totRev,3)} vs derived audited ${fm(B.revenue,3)}. Gap ${pct(rGap,3)}.`);
+  add(oGap < 0.02, 'Before reproduces audited operating income (within 2%)', `Model ${fm(b4.y2.oi,3)} vs derived audited ${fm(B.oi,3)}. Gap ${pct(oGap,3)}.`);
+  add(Math.abs(b4.wins - B.W0) < 1e-9 && b4.years.every(y=>Math.abs(y.cf)<1e-9), 'Before shows no change in wins or cash flow', `Wins ${b4.wins.toFixed(1)}, NPV ${fm(b4.npv,3)}.`);
+  // Zero means zero: each recommendation set to 0 must equal the model with that recommendation removed.
+  const zeroOK = RECS.map(r => {
+    const a = run({...cur, [r.id]:0}), others = RECS.map(x=>x.id).filter(x=>x!==r.id), b = run(cur, others);
+    return Math.abs(a.y2.oi-b.y2.oi) < 1e-9 && Math.abs(a.wins-b.wins) < 1e-9 && Math.abs(a.npv-b.npv) < 1e-9;
+  });
+  add(zeroOK.every(Boolean), 'Zero means zero: each slider at 0 has no effect', RECS.map((r,i)=>`${r.name}: ${zeroOK[i]?'OK':'FAILED'}`).join(' · '));
+  const t = taxBill(B.over);
+  add(Math.abs(t - B.luxTax) < 0.01, 'Tax formula reproduces the audited luxury tax', `Tax on ${fm(B.over,3)} over the line = ${fm(t,3)} vs audited ${fm(B.luxTax,3)}.`);
+  const sumOK = M.years.every(y => Math.abs(Object.values(y.rev).reduce((a,b)=>a+b,0) - y.totRev) < 1e-9 && Math.abs(y.totRev - y.totCost - y.oi) < 1e-9);
+  add(sumOK, 'Revenue and cost lines add to the totals', 'Operating income = total revenue − total costs in every year.');
+  add(M.att <= B.capacity + 1e-9, 'Attendance never exceeds capacity', `Attendance ${Math.round(M.att).toLocaleString()} vs capacity ${B.capacity.toLocaleString()}.`);
+  add(M.pp >= 0 && M.pp <= 1 && M.wins >= 0 && M.wins <= 82, 'Wins and probabilities stay in range', `Wins ${M.wins.toFixed(1)} of 82, playoff probability ${pct(M.pp)}.`);
+  const bs = run(SCEN.Base);
+  const match = Math.abs(bs.wins-55.8)<0.06 && Math.abs(bs.y2.oi-97.9)<0.06 && Math.abs(bs.npv-140.3)<0.06;
+  const defaults = A.mrw===1.5 && A.rs===0.10 && A.r===0.08 && A.winPerM===0.15 && A.capex===15 && A.csvc===1;
+  add(match || !defaults, 'Base matches the written report (55.8 wins, $97.9M, $140.3M NPV)',
+      defaults ? `Model Base: ${bs.wins.toFixed(1)} wins, ${fm(bs.y2.oi)} Year 2 operating income, ${fm(bs.npv)} NPV.` : 'Assumptions changed from report values, so this check is skipped.');
+  $('checks').innerHTML = c.map(x => `<div class="check"><span class="icon ${x.ok?'pass':'fail'}">${x.ok?'PASS':'FAIL'}</span><div><b>${x.name}</b><br><span class="sub">${x.detail}</span></div></div>`).join('') +
+    `<p style="margin-top:10px"><b>${c.filter(x=>x.ok).length} of ${c.length} checks pass.</b></p>`;
+}
+
+/* =====================================================================
+   8. SOURCES
+   ===================================================================== */
+const SOURCES = [
+  ['Madison Square Garden Sports Corp. (2026). Form 10-K for the fiscal year ended June 30, 2026. Revenue, costs, luxury tax, revenue sharing, local media fees, arena license.','https://www.sec.gov/Archives/edgar/data/0001636519/000162828026056812/msgs-20260630.htm'],
+  ['MSGS Spinco, Inc. (2026). Information statement with audited Rangers carve-out statements, used to separate the Knicks.','https://s23.q4cdn.com/716592820/files/doc_downloads/spin_off/2026/Information-Statement-EZBlue.pdf'],
+  ['MSG Arena, LLC, & New York Knicks, LLC. (2020). Arena license agreement (Exhibit 10.4).','https://www.sec.gov/Archives/edgar/data/1795250/000119312520076863/d834095dex104.htm'],
+  ['Sports Reference LLC. (2026a). 2025-26 NBA season summary. Basketball-Reference.com.','https://www.basketball-reference.com/leagues/NBA_2026.html'],
+  ['Sports Reference LLC. (2026b). 2025-26 NBA player advanced stats (Win Shares).','https://www.basketball-reference.com/leagues/NBA_2026_advanced.html'],
+  ['Sports Reference LLC. (2026c). New York Knicks team pages: scoring, Pythagorean wins, attendance.','https://www.basketball-reference.com/teams/NYK/'],
+  ['Spotrac. (2026). New York Knicks 2025-26 salary cap and tax table.','https://www.spotrac.com/nba/new-york-knicks/tax'],
+  ['ShamSports. (n.d.). CBA glossary: Luxury tax brackets.','https://www.shamsports.com/cbaglossary/luxurytax.htm'],
+  ['Bleacher Report. (2025). NBA salary cap 2025-26 and second apron rules.','https://bleacherreport.com/articles/25223729-nba-salary-cap-2025-26-and-celtics-cavaliers-among-teams-facing-hard-cap'],
+  ['Berri, D. J., Leeds, M. A., Leeds, E. M., & Mondello, M. (2009). The role of managers in team performance. International Journal of Sport Finance, 4(2), 75–93.','https://ideas.repec.org/a/jsf/intjsf/v4y2009i2p75-93.html'],
+  ['Berri, D. J., Schmidt, M. B., & Brook, S. L. (2004). Stars at the gate. Journal of Sports Economics, 5(1), 33–50.','https://doi.org/10.1177/1527002503254051'],
+  ['Esteves, P. T., Mikolajec, K., Schelling, X., & Sampaio, J. (2021). Basketball performance is affected by the schedule congestion. European Journal of Sport Science, 21(1), 26–35.','https://doi.org/10.1080/17461391.2020.1736179'],
+  ['Fort, R. (2004). Inelastic sports pricing. Managerial and Decision Economics, 25(2), 87–94.','https://doi.org/10.1002/mde.1108'],
+  ['Hakes, J. K., & Sauer, R. D. (2006). An economic evaluation of the Moneyball hypothesis. Journal of Economic Perspectives, 20(3), 173–185.','https://doi.org/10.1257/jep.20.3.173'],
+  ['Krautmann, A. C. (1999). What\'s wrong with Scully-estimates of a player\'s marginal revenue product. Economic Inquiry, 37(2), 369–381.','https://ideas.repec.org/a/oup/ecinqu/v37y1999i2p369-81.html'],
+  ['Porter, P. K. (2007). The paradox of inelastic sports pricing. Managerial and Decision Economics, 28(2), 157–158.','https://doi.org/10.1002/mde.1301'],
+  ['Scully, G. W. (1974). Pay and performance in Major League Baseball. American Economic Review, 64(6), 915–930.','https://www.jstor.org/stable/1815242'],
+  ['Shapiro, S. L., & Drayer, J. (2014). Dynamic ticket pricing and secondary market price determinants in MLB. Sport Management Review, 17(2), 145–159.','https://doi.org/10.1016/j.smr.2013.05.002'],
+  ['Szymanski, S. (2003). The economic design of sporting contests. Journal of Economic Literature, 41(4), 1137–1187.','https://doi.org/10.1257/002205103771800004'],
+  ['Forbes Australia. (2025). The most valuable NBA teams 2025 (Golden State premium seating case).','https://www.forbes.com.au/news/sport/ranked-the-richest-nba-teams-of-2025/'],
+  ['Axios Charlotte. (2026, August 28). Inside Hornets $190M center (training facility option tested and rejected).','https://www.axios.com/local/charlotte/2026/08/28/hornets-practice-facility-amenities'],
+  ['WABC. (2023). City Council approves new 5-year permit for Madison Square Garden.','https://abc7ny.com/madison-square-garden-special-permit-penn-station-new-york-city-council/13783372/']
+];
+$('sources').innerHTML = SOURCES.map(s => `<li>${s[0]} <a href="${s[1]}" target="_blank" rel="noopener">${s[1]}</a></li>`).join('');
+
+/* ---------- start ---------- */
+buildRecs();
+buildBaseline();
+render();
+</script>
+</body>
+</html>
